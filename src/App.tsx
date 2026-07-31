@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Scene } from "./canvas/Scene";
 import { Nav } from "./ui/Nav";
-import { Hero } from "./ui/Hero";
+import { HeroSection } from "./ui/HeroSection";
+import { ArchetypesShowcase } from "./ui/ArchetypesShowcase";
+import { GardenSimulator } from "./ui/GardenSimulator";
+import { FeaturesGrid } from "./ui/FeaturesGrid";
+import { ArchitectureSection } from "./ui/ArchitectureSection";
+import { MemoryWallShowcase } from "./ui/MemoryWallShowcase";
+import { CTASection } from "./ui/CTASection";
+import { Footer } from "./ui/Footer";
 import { ContributePanel } from "./ui/ContributePanel";
 import { HoverCaption } from "./ui/HoverCaption";
 import { PresenceLayer } from "./ui/PresenceLayer";
@@ -10,6 +17,7 @@ import { fetchSeeds, plantSeed, subscribeToSeeds } from "./lib/api";
 import { isBackendConfigured } from "./lib/supabase";
 import { playHoverTone, stopHoverTone } from "./lib/audio";
 import { usePresence } from "./hooks/usePresence";
+import { useLenis } from "./hooks/useLenis";
 
 function seedFallbackGarden(): Genome[] {
   const phrases = SEED_PHRASES.slice(0, 7);
@@ -29,17 +37,24 @@ export default function App() {
   const [genomes, setGenomes] = useState<Genome[]>([]);
   const [hovered, setHovered] = useState<Genome | null>(null);
   const [planting, setPlanting] = useState(false);
+  const [plantModalOpen, setPlantModalOpen] = useState(false);
+  const [audioMuted, setAudioMuted] = useState(false);
+  const [interactiveCanvas, setInteractiveCanvas] = useState(false);
+
   const knownIds = useRef(new Set<string>());
   const remoteCursors = usePresence();
 
+  // Initialize Lenis smooth scroll
+  useLenis();
+
   const handleHover = useCallback((genome: Genome | null) => {
     setHovered(genome);
-    if (genome) {
+    if (genome && !audioMuted) {
       playHoverTone(genome);
     } else {
       stopHoverTone();
     }
-  }, []);
+  }, [audioMuted]);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,15 +94,57 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative h-full w-full">
-      <div className="fixed inset-0 z-0">
-        <Scene genomes={genomes} onHover={handleHover} />
+    <div className="relative min-h-screen w-full bg-[#04060a] text-slate-100 selection:bg-emerald-400/30 selection:text-white font-sans">
+      {/* 3D WebGL Canvas Fixed Background */}
+      <div className={`fixed inset-0 transition-opacity duration-700 ${interactiveCanvas ? "z-40" : "z-0 opacity-80"}`}>
+        <Scene genomes={genomes} onHover={handleHover} interactiveMode={interactiveCanvas} />
       </div>
+
+      {/* Spatial Presence Layer for Remote User Cursors */}
       <PresenceLayer cursors={remoteCursors} />
-      <Nav seedCount={genomes.length} />
-      <Hero />
+
+      {/* Hover Caption Overlay when hovering over a 3D organism */}
       <HoverCaption genome={hovered} />
-      <ContributePanel onSubmit={handleSubmit} planting={planting} />
+
+      {/* Main Glass Navbar */}
+      <Nav
+        seedCount={genomes.length}
+        onOpenPlantModal={() => setPlantModalOpen(true)}
+        audioMuted={audioMuted}
+        onToggleAudio={() => setAudioMuted(!audioMuted)}
+        interactiveCanvas={interactiveCanvas}
+        onToggleInteractiveCanvas={() => setInteractiveCanvas(!interactiveCanvas)}
+      />
+
+      {/* Landing Page Content Sections */}
+      <main className={`relative z-10 ${interactiveCanvas ? "pointer-events-none opacity-10" : ""}`}>
+        <HeroSection
+          seedCount={genomes.length}
+          onOpenPlantModal={() => setPlantModalOpen(true)}
+        />
+
+        <ArchetypesShowcase />
+
+        <GardenSimulator onPlantSeed={handleSubmit} />
+
+        <FeaturesGrid />
+
+        <ArchitectureSection />
+
+        <MemoryWallShowcase />
+
+        <CTASection onOpenPlantModal={() => setPlantModalOpen(true)} />
+
+        <Footer />
+      </main>
+
+      {/* Plant Seed Input Panel (Floating bottom bar & Modal dialog) */}
+      <ContributePanel
+        onSubmit={handleSubmit}
+        planting={planting}
+        isOpen={plantModalOpen}
+        onClose={() => setPlantModalOpen(false)}
+      />
     </div>
   );
 }
