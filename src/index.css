@@ -2,18 +2,23 @@
 
 @theme {
   --font-serif: "Fraunces", ui-serif, Georgia, serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Syne", "Plus Jakarta Sans", sans-serif;
+  --font-mono: "Space Grotesk", ui-monospace, monospace;
 
-  --color-void-950: #05070d;
-  --color-void-900: #0a0f1e;
-  --color-void-800: #0f1526;
-  --color-mist-100: #f4f2ee;
-  --color-mist-300: #cfd4e0;
-  --color-mist-500: #8891a8;
+  --color-void-950: #04060a;
+  --color-void-900: #090e18;
+  --color-void-800: #0f172a;
+  --color-void-700: #1e293b;
+  --color-mist-100: #f8fafc;
+  --color-mist-300: #cbd5e1;
+  --color-mist-500: #64748b;
 
   --color-bloom-warm: #ff9a6c;
   --color-bloom-cool: #6cc9ff;
-  --color-bloom-glow: #b8ffe0;
+  --color-bloom-glow: #7ef2cd;
+  --color-bloom-purple: #b388ff;
+  --color-bloom-pink: #ff6b9d;
 }
 
 :root {
@@ -23,63 +28,200 @@
 html,
 body,
 #root {
-  height: 100%;
+  min-height: 100%;
+  width: 100%;
+}
+
+/* Lenis smooth scrolling rules */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
 }
 
 body {
   margin: 0;
-  background: var(--color-void-950);
+  background-color: var(--color-void-950);
   color: var(--color-mist-100);
   font-family: var(--font-sans);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
   font-size: clamp(14px, 3.5vw, 16px);
 }
 
+/* Selection Highlight */
 ::selection {
-  background: color-mix(in oklab, var(--color-bloom-cool) 40%, transparent);
+  background: color-mix(in oklab, var(--color-bloom-glow) 35%, transparent);
+  color: #ffffff;
 }
 
-/* glass surface primitive — layered blur, hairline border, soft depth */
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(4, 6, 10, 0.8);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+  border: 2px solid rgba(4, 6, 10, 0.8);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Glassmorphism Primitives */
 .glass {
   background: linear-gradient(
-    155deg,
-    color-mix(in oklab, white 9%, transparent),
-    color-mix(in oklab, white 3%, transparent)
+    135deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.02) 100%
   );
-  backdrop-filter: blur(24px) saturate(140%);
-  -webkit-backdrop-filter: blur(24px) saturate(140%);
-  border: 1px solid color-mix(in oklab, white 14%, transparent);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
-    inset 0 1px 0 color-mix(in oklab, white 18%, transparent),
-    0 8px 40px -8px color-mix(in oklab, black 70%, transparent),
-    0 2px 12px -2px color-mix(in oklab, black 50%, transparent);
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 12px 40px -10px rgba(0, 0, 0, 0.7),
+    0 4px 16px -4px rgba(0, 0, 0, 0.4);
+}
+
+.glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.015) 100%
+  );
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 10px 30px -10px rgba(0, 0, 0, 0.6);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card:hover {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 20px 45px -12px rgba(0, 0, 0, 0.8),
+    0 0 30px rgba(126, 242, 205, 0.12);
+  transform: translateY(-3px);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.glass-input {
+  background: rgba(9, 14, 24, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  transition: all 0.25s ease;
+}
+
+.glass-input:focus {
+  outline: none;
+  border-color: rgba(126, 242, 205, 0.5);
+  box-shadow: 0 0 20px rgba(126, 242, 205, 0.2);
 }
 
 .glass-hairline {
-  border: 1px solid color-mix(in oklab, white 12%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Gradient Text Utilities */
+.gradient-text-emerald {
+  background: linear-gradient(135deg, #ffffff 30%, #7ef2cd 80%, #6cc9ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gradient-text-warm {
+  background: linear-gradient(135deg, #ffffff 20%, #ff9a6c 70%, #ff6b9d 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gradient-text-purple {
+  background: linear-gradient(135deg, #ffffff 20%, #b388ff 70%, #6cc9ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .text-balance-pretty {
   text-wrap: balance;
 }
 
+/* Animations */
 @keyframes breathe {
-  0%,
-  100% {
+  0%, 100% {
     opacity: 0.55;
     transform: scale(1);
   }
   50% {
     opacity: 1;
-    transform: scale(1.015);
+    transform: scale(1.025);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(1deg);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.4;
+    filter: blur(40px);
+  }
+  50% {
+    opacity: 0.8;
+    filter: blur(60px);
   }
 }
 
 .animate-breathe {
   animation: breathe 6s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: floatSlow 8s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
